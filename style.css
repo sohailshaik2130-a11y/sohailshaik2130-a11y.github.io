@@ -268,3 +268,7 @@ footer { text-align: center; padding: 2rem; color: var(--muted); border-top: 1px
 .status.planned { background: transparent; color: var(--accent); border: 1px dashed var(--border-strong); }
 .timeline li.now::before { background: var(--accent-2); border-color: var(--accent-2); animation: breathe 2.5s ease-in-out infinite; }
 .timeline li.now .date { color: var(--accent-2); }
+
+/* keep nav labels on one line at mid widths */
+.nav-links a { white-space: nowrap; }
+@media (max-width: 960px) and (min-width: 721px) { .nav-links { gap: 1.1rem; } .nav-links .mono { display: none; } }
