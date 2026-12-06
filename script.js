@@ -442,19 +442,41 @@ if (matchMedia("(hover: none)").matches) {
   });
 }
 
-// Private visit log (approximate city, referrer site, device). Silent for visitors;
+// Private visit log (approximate city, referrer site, device, time spent). Silent for visitors;
 // skipped on GitHub Pages/local previews, for bots, and for the site owner's browser.
+// One record per page per browser session; refreshes keep adding to the same record's time.
 (() => {
   const h = location.hostname;
   if (location.protocol === "file:" || h.endsWith("github.io") || /^(localhost|127\.0\.0\.1)$/.test(h)) return;
+  const ss = window.sessionStorage;
+  let id, first, base = 0, isNew = false;
   try {
     if (localStorage.getItem("sohail-nolog")) return;
-    const k = "logged:" + location.pathname;
-    if (sessionStorage.getItem(k)) return;
-    sessionStorage.setItem(k, "1");
-  } catch (e) {}
-  const data = JSON.stringify({ p: location.pathname, r: document.referrer });
-  if (!(navigator.sendBeacon && navigator.sendBeacon("/api/visit", data))) {
-    fetch("/api/visit", { method: "POST", body: data, keepalive: true }).catch(() => {});
-  }
+    const k = "visit:" + location.pathname;
+    const saved = JSON.parse(ss.getItem(k) || "null");
+    if (saved) ({ id, first, base } = saved);
+    else { id = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); first = Date.now(); isNew = true; }
+    ss.setItem(k, JSON.stringify({ id, first, base }));
+  } catch (e) { return; }
+
+  const send = (d) => {
+    const data = JSON.stringify({ id, p: location.pathname, r: document.referrer, ago: Date.now() - first, d });
+    if (!(navigator.sendBeacon && navigator.sendBeacon("/api/visit", data))) {
+      fetch("/api/visit", { method: "POST", body: data, keepalive: true }).catch(() => {});
+    }
+  };
+
+  // Count only the time the tab is actually visible.
+  let shownAt = document.visibilityState === "visible" ? Date.now() : 0, total = base, lastSent = -1;
+  const flush = () => {
+    if (shownAt) { total += Date.now() - shownAt; shownAt = 0; }
+    const secs = Math.round(total / 1000);
+    try { ss.setItem("visit:" + location.pathname, JSON.stringify({ id, first, base: total })); } catch (e) {}
+    if (secs !== lastSent && secs > 0) { lastSent = secs; send(secs); }
+  };
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") flush(); else shownAt = Date.now();
+  });
+  addEventListener("pagehide", flush);
+  if (isNew) send(Math.round(base / 1000));
 })();

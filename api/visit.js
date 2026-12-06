@@ -27,21 +27,30 @@ export default async function handler(req, res) {
   try { ref = body.r ? new URL(String(body.r)).hostname.replace(/^www\./, "") : ""; } catch {}
   if (ref.endsWith("vercel.app") || ref.endsWith("github.io")) ref = ""; // moving between own pages
 
-  const now = new Date();
+  // One record per page view session (id from the browser). Later beacons overwrite it with the
+  // time spent so far; the start time is rebuilt from how long ago the visit began.
+  const id = /^[a-z0-9]{8,32}$/.test(String(body.id || "")) ? String(body.id) : null;
+  const ago = Math.min(Math.max(Number(body.ago) || 0, 0), 12 * 3600e3);
+  const secs = Math.min(Math.max(Math.round(Number(body.d) || 0), 0), 6 * 3600);
+  const start = new Date(Date.now() - ago);
   const visit = {
-    t: now.toISOString(),
+    t: start.toISOString(),
     city: decode(req.headers["x-vercel-ip-city"]),
     region: req.headers["x-vercel-ip-country-region"] || "",
     country: req.headers["x-vercel-ip-country"] || "",
     from: ref || "direct",
     page: String(body.p || "/").slice(0, 80),
+    d: secs,
+    seen: new Date().toISOString(),
     ...device(ua),
   };
 
   try {
-    await put(`visits/${now.toISOString().replace(/[:.]/g, "-")}.json`, JSON.stringify(visit), {
+    const name = id || start.toISOString().replace(/[:.]/g, "-");
+    await put(`visits/${name}.json`, JSON.stringify(visit), {
       access: "private",
-      addRandomSuffix: true,
+      addRandomSuffix: !id,
+      allowOverwrite: !!id,
       contentType: "application/json",
     });
   } catch (e) {

@@ -18,9 +18,10 @@ async function loadVisits() {
   } while (cursor);
   blobs.sort((x, y) => new Date(y.uploadedAt) - new Date(x.uploadedAt));
   const visits = (await Promise.all(
-    blobs.slice(0, 500).map((b) => get(b.url, { access: "private" })
+    blobs.slice(0, 500).map((b) => get(b.url, { access: "private", useCache: false })
       .then((r) => (r && r.stream ? new Response(r.stream).json() : null)).catch(() => null))
   )).filter(Boolean);
+  visits.sort((x, y) => new Date(y.t) - new Date(x.t));
   return { total: blobs.length, visits };
 }
 
@@ -55,7 +56,7 @@ const PAGE = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
   button{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer;transition:border-color .15s,color .15s}
   button:hover{border-color:var(--accent);color:var(--accent)}
   button.spin svg{animation:rot .8s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}
-  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+  .cards{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
   .card .n{font:700 28px "Space Grotesk",sans-serif;color:#eef6f4;line-height:1.1}
   .card .l{color:var(--muted);font-size:12px}
@@ -84,23 +85,25 @@ const PAGE = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
   .pill{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--accent);color:var(--accent);border-radius:6px;padding:4px 9px;font-size:12px;cursor:pointer}
   .pill:hover{background:rgba(94,234,212,.08)}
   .list{border:1px solid var(--line);border-radius:8px;overflow:hidden}
-  .row{display:grid;grid-template-columns:110px minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr);gap:12px;padding:11px 14px;border-bottom:1px solid #102324;align-items:center;cursor:pointer;transition:background .12s}
+  .row{display:grid;grid-template-columns:100px minmax(0,1.4fr) 90px minmax(0,1fr) minmax(0,.9fr) minmax(0,1.3fr);gap:12px;padding:11px 14px;border-bottom:1px solid #102324;align-items:center;cursor:pointer;transition:background .12s}
   .row:last-child{border-bottom:0}
   .row:hover{background:#0c2224}
   .row.head{background:var(--panel);color:var(--muted);font-size:12px;cursor:default}
   .row.new{animation:flash 1.6s ease-out}@keyframes flash{from{background:rgba(163,230,53,.18)}}
   .cc{display:inline-block;font-size:10.5px;border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-right:6px;color:var(--accent2)}
   .tag{color:var(--accent)}.when{color:var(--muted)}
+  .dur{color:#eef6f4}.dur.long{color:var(--accent2)}.dur.now{color:var(--accent2)}.dur.none{color:var(--muted)}
   .det{grid-column:1/-1;display:none;color:var(--muted);font-size:12.5px;padding-top:6px}
   .row.open .det{display:block}
   .det a{color:var(--accent)}
   .empty{padding:40px;text-align:center;color:var(--muted)}
   .note{color:var(--muted);font-size:11.5px;margin-top:14px}
   @media (max-width:760px){
-    .cards{grid-template-columns:repeat(2,1fr)} .grid2{grid-template-columns:1fr}
+    .cards{grid-template-columns:repeat(2,1fr)} .cards .card:last-child{grid-column:1/-1} .grid2{grid-template-columns:1fr}
     .row{grid-template-columns:1fr auto;gap:2px 10px}.row.head{display:none}
     .row>.c-where{grid-column:1}.row>.c-when{grid-column:2;grid-row:1;text-align:right}
     .row>.c-from,.row>.c-page,.row>.c-dev{grid-column:1/-1;font-size:12px;color:var(--muted)}
+    .row>.c-dur{grid-column:2;grid-row:2;text-align:right}
   }
 </style></head><body><div class="wrap">
 <header>
@@ -115,6 +118,7 @@ const PAGE = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
   <div class="card"><div class="n" data-k="total">0</div><div class="l">visits</div></div>
   <div class="card"><div class="n" data-k="today">0</div><div class="l">today</div></div>
   <div class="card"><div class="n" data-k="places">0</div><div class="l">different cities</div></div>
+  <div class="card"><div class="n" data-k="avg">0</div><div class="l">avg. time on a page</div></div>
   <div class="card"><div class="n" data-k="resume">0<small>%</small></div><div class="l">opened your resume</div></div>
 </div>
 
@@ -148,6 +152,13 @@ function dayKey(d){ d = new Date(d); return d.getFullYear() + "-" + (d.getMonth(
 function rel(t){ var s = (Date.now() - new Date(t)) / 1000;
   if (s < 60) return "just now"; if (s < 3600) return Math.floor(s/60) + "m ago"; if (s < 86400) return Math.floor(s/3600) + "h ago";
   if (s < 604800) return Math.floor(s/86400) + "d ago"; return new Date(t).toLocaleDateString([], { month:"short", day:"numeric" }); }
+function fmtDur(s){ s = Math.round(s || 0); if (s < 60) return s + "s"; var m = Math.floor(s / 60), r = s % 60;
+  if (m < 60) return m + "m" + (r ? " " + r + "s" : ""); return Math.floor(m / 60) + "h " + (m % 60) + "m"; }
+function durCell(v){
+  if (v.d) return '<span class="dur c-dur' + (v.d >= 120 ? ' long' : '') + '" title="time the page was open and visible">' + fmtDur(v.d) + '</span>';
+  if (Date.now() - new Date(v.t) < 30 * 60000) return '<span class="dur now c-dur" title="still on the page, or left before it was measured">on page now</span>';
+  return '<span class="dur none c-dur" title="not measured">—</span>';
+}
 var GET = { place: placeKey, from: function(v){ return v.from; }, type: function(v){ return v.type; }, page: function(v){ return v.page; }, day: function(v){ return dayKey(v.t); } };
 var LABEL = { place:"place", from:"from", type:"device", page:"page", day:"day" };
 
@@ -194,6 +205,9 @@ function render(){
   countUp(document.querySelector('[data-k=total]'), vs.length);
   countUp(document.querySelector('[data-k=today]'), vs.filter(function(v){ return dayKey(v.t) === today; }).length);
   countUp(document.querySelector('[data-k=places]'), new Set(vs.map(placeKey)).size);
+  var timed = vs.filter(function(v){ return v.d > 0; });
+  var avg = timed.length ? Math.round(timed.reduce(function(a, v){ return a + v.d; }, 0) / timed.length) : 0;
+  document.querySelector('[data-k=avg]').textContent = timed.length ? fmtDur(avg) : "—";
   var sessions = vs.length ? Math.round(vs.filter(function(v){ return /resume/.test(v.page); }).length / vs.length * 100) : 0;
   countUp(document.querySelector('[data-k=resume]'), sessions, "<small>%</small>");
   document.getElementById("sub").textContent = DATA.total + " visit" + (DATA.total === 1 ? "" : "s") + " logged in total" + (DATA.total > all.length ? " · showing the latest " + all.length : "");
@@ -203,16 +217,18 @@ function render(){
     return '<span class="pill" data-f="' + f + '">' + LABEL[f] + ': ' + esc(filters[f]) + ' ✕</span>'; }).join(" ");
 
   var list = document.getElementById("list");
-  list.innerHTML = '<div class="row head"><span>when</span><span>where</span><span>came from</span><span>page</span><span>device</span></div>' +
+  list.innerHTML = '<div class="row head"><span>when</span><span>where</span><span>time spent</span><span>came from</span><span>page</span><span>device</span></div>' +
     (vs.length ? vs.map(function(v){
       var id = v.t + v.page, isNew = !first && !seen[id]; seen[id] = 1;
       return '<div class="row' + (isNew ? ' new' : '') + '">' +
         '<span class="when c-when" title="' + esc(new Date(v.t).toLocaleString()) + '">' + rel(v.t) + '</span>' +
         '<span class="c-where"><span class="cc">' + esc(v.country || "??") + '</span>' + esc(place(v)) + '</span>' +
+        durCell(v) +
         '<span class="tag c-from">' + esc(v.from) + '</span>' +
         '<span class="c-page">' + esc(v.page) + '</span>' +
         '<span class="c-dev">' + esc(v.type) + ' · ' + esc(v.os) + ' · ' + esc(v.browser) + '</span>' +
         '<div class="det">' + esc(new Date(v.t).toLocaleString([], { dateStyle:"full", timeStyle:"short" })) + ' · ' +
+          (v.d ? 'stayed ' + fmtDur(v.d) + ' · ' : '') +
           esc([v.city, v.region, NAMES[v.country] || v.country].filter(Boolean).join(", ")) +
           (v.city ? ' · <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/' + encodeURIComponent([v.city, v.region, v.country].filter(Boolean).join(", ")) + '">see on map ↗</a>' : '') + '</div>' +
       '</div>'; }).join("") : '<div class="empty">' + (all.length ? "No visits match these filters." : "No visitors yet. Share your link and they'll show up here.") + '</div>');
