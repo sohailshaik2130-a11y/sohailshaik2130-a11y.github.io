@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sohail Shaik — AI × Biotech Engineer</title>
+  <meta name="description" content="Portfolio of Sohail Shaik, a computer science student at GITAM building AI for biotech and bioacoustics." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=2" />
+</head>
+<body>
+  <canvas id="cells" aria-hidden="true"></canvas>
+
+  <!-- ============ NAV ============ -->
+  <header class="nav">
+    <a href="#top" class="logo"><span class="logo-dot"></span>sohail<span class="accent">.shaik</span></a>
+    <button class="menu-btn" aria-label="Open menu" aria-expanded="false">☰</button>
+    <ul class="nav-links">
+      <li><a href="#about"><span class="mono">01</span> About</a></li>
+      <li><a href="#skills"><span class="mono">02</span> Toolkit</a></li>
+      <li><a href="#projects"><span class="mono">03</span> Projects</a></li>
+      <li><a href="#experience"><span class="mono">04</span> Path</a></li>
+      <li><a href="#future"><span class="mono">05</span> Next</a></li>
+      <li><a href="#contact" class="btn btn-small">Contact</a></li>
+    </ul>
+  </header>
+
+  <main id="top">
+    <!-- ============ HERO ============ -->
+    <section class="hero">
+      <div class="hero-text">
+        <p class="mono eyebrow"><span class="pulse"></span> AI engineering &amp; acoustic research intern · BioAcoustics Lab, U4Ea</p>
+        <h1>Sohail Shaik</h1>
+        <h2>Engineer building AI for <span class="typed" data-words="biotech.,bioacoustics.,living systems.,genomics.,ecology."></span><span class="cursor">_</span></h2>
+        <p class="lead">
+          I'm a computer science student who listens to nature with code. I build AI and
+          bioacoustics tools that turn field recordings of birds into reviewed, measurable evidence.
+        </p>
+        <div class="hero-cta">
+          <a href="#projects" class="btn">Explore projects</a>
+          <a href="resume.pdf" class="btn btn-ghost" target="_blank" rel="noopener">Résumé ↗</a>
+        </div>
+        <div class="socials">
+          <a href="https://github.com/warped3011" target="_blank" rel="noopener" aria-label="GitHub">
+            <svg viewBox="0 0 24 24"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.2.5-2.3 1.2-3.1-.1-.4-.5-1.6.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.7 1.6.2 2.8.1 3.2.8.8 1.2 1.9 1.2 3.1 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg>
+          </a>
+          <a href="https://www.linkedin.com/in/sohail-shaik-7a4414393" target="_blank" rel="noopener" aria-label="LinkedIn">
+            <svg viewBox="0 0 24 24"><path d="M20.4 20.5h-3.6v-5.6c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9v5.7H9.3V9h3.4v1.6c.5-.9 1.7-1.8 3.4-1.8 3.6 0 4.3 2.4 4.3 5.5v6.2zM5.3 7.4a2.1 2.1 0 1 1 0-4.2 2.1 2.1 0 0 1 0 4.2zM7.1 20.5H3.5V9h3.6v11.5zM22.2 0H1.8C.8 0 0 .8 0 1.7v20.6c0 .9.8 1.7 1.8 1.7h20.4c1 0 1.8-.8 1.8-1.7V1.7C24 .8 23.2 0 22.2 0z"/></svg>
+          </a>
+          
+          <a href="mailto:sshaik5@student.gitam.edu" aria-label="Email">
+            <svg viewBox="0 0 24 24"><path d="M2 4h20a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm10 7.2L2.4 6h19.2L12 11.2zM2 8.1V18h20V8.1l-10 5.4L2 8.1z"/></svg>
+          </a>
+        </div>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <canvas id="helix"></canvas>
+        <div class="specimen-label mono">
+          <span>SPECIMEN</span><span>SS-001</span>
+          <span>CLASS</span><span>CS × Biotech</span>
+          <span>HABITAT</span><span>Visakhapatnam, IN</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ABOUT ============ -->
+    <section id="about" class="reveal">
+      <h3 class="section-title"><span class="mono num">01</span> About <span class="rule"></span></h3>
+      <div class="about-grid">
+        <div class="about-text">
+          <p>
+            I'm a <em>computer science</em> student at GITAM University in Visakhapatnam, focused on
+            <em>biotech and bioacoustics</em>: the data that living things produce, especially sound. Bird calls carry information about how healthy an ecosystem is, and I build tools
+            that help capture, identify and measure that information honestly.
+          </p>
+          <p>
+            My main project, <em>EcoSound Shift</em>, studies how bird soundscapes recover after rain.
+            BirdNET suggests candidate calls, a human confirms them, and an evaluation pipeline scores
+            how well the detector holds up on real, noisy field audio. Alongside my degree, I'm an AI
+            research intern at Brin Research Collective and an AI engineering and acoustic research intern
+            at the BioAcoustics Lab, U4Ea.
+          </p>
+          <div class="stats">
+            <div><strong data-count="40">0</strong><span>commits on EcoSound Shift</span></div>
+            <div><strong data-count="4">0</strong><span>bird species in live demo</span></div>
+            <div><strong data-count="3">0</strong><span>CLI research tools</span></div>
+          </div>
+        </div>
+        <figure class="avatar">
+          <!-- Replace with: <img src="me.jpg" alt="Sohail Shaik"> -->
+          <div class="avatar-placeholder">SS</div>
+          <figcaption class="mono">fig. 1 — recording the dawn chorus</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ============ SKILLS ============ -->
+    <section id="skills" class="reveal">
+      <h3 class="section-title"><span class="mono num">02</span> Toolkit <span class="rule"></span></h3>
+      <div class="skills-grid">
+        <div class="card">
+          <p class="mono card-tag">// engineering</p>
+          <h4>Code</h4>
+          <ul class="tags"><li>Python</li><li>TypeScript</li><li>JavaScript</li><li>HTML/CSS</li><li>pytest</li><li>Git</li></ul>
+        </div>
+        <div class="card">
+          <p class="mono card-tag">// intelligence</p>
+          <h4>ML &amp; Data</h4>
+          <ul class="tags"><li>BirdNET</li><li>scikit-learn</li><li>MFCC features</li><li>NumPy</li><li>SciPy</li><li>Model evaluation</li></ul>
+        </div>
+        <div class="card">
+          <p class="mono card-tag">// biotechnology</p>
+          <h4>Bio &amp; Acoustics</h4>
+          <ul class="tags"><li>Bioacoustics</li><li>Spectrogram review</li><li>Field recording protocols</li><li>Annotation &amp; datasets</li><li>Soundscape research</li></ul>
+        </div>
+        <div class="card">
+          <p class="mono card-tag">// shipping</p>
+          <h4>Build &amp; Deploy</h4>
+          <ul class="tags"><li>Vercel</li><li>Serverless Python</li><li>Python packaging</li><li>CLI tools</li><li>GitHub</li></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PROJECTS ============ -->
+    <section id="projects" class="reveal">
+      <h3 class="section-title"><span class="mono num">03</span> Projects <span class="rule"></span></h3>
+      <div class="filters" role="tablist">
+        <button class="filter active" data-filter="all">All</button>
+        <button class="filter" data-filter="bio">Bio / Research</button>
+        <button class="filter" data-filter="ml">ML</button>
+        <button class="filter" data-filter="eng">Engineering</button>
+      </div>
+
+      <div class="projects-grid">
+        <article class="project card featured" data-category="bio ml eng">
+          <div class="featured-visual" aria-hidden="true"><canvas class="spectrogram"></canvas></div>
+          <div class="featured-body">
+            <p class="mono card-tag">featured · bioacoustics · 2026</p>
+            <h4>EcoSound Shift</h4>
+            <p>
+              How fast do birds return after the rain, and does it differ between quiet parks and roadsides?
+              A web app and research pipeline that runs BirdNET on field clips, keeps the AI's guesses separate
+              from human-confirmed calls, and exports research-ready CSVs. Try it on recordings of a House Crow,
+              Asian Koel, Red-vented Bulbul or Common Myna.
+            </p>
+            <ul class="stack mono"><li>Python</li><li>BirdNET</li><li>Vercel Functions</li><li>JavaScript</li></ul>
+            <div class="project-links">
+              <a href="https://github.com/warped3011/Bioacoustics-Project" target="_blank" rel="noopener">Code →</a>
+              <a href="https://github.com/warped3011/Bioacoustics-Project/blob/main/docs/PROJECT_DESIGN.md" target="_blank" rel="noopener">Research design ↗</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="project card" data-category="ml eng">
+          <p class="mono card-tag">tool · ecosound-eval</p>
+          <h4>Event-level Evaluation CLI</h4>
+          <p>A Python package that scores detector predictions against reviewed calls by species, recording and time overlap (IoU&nbsp;≥&nbsp;0.5). It reports precision, recall and F1 by site and noise level, and every error traces back to a timestamp.</p>
+          <ul class="stack mono"><li>Python</li><li>NumPy</li><li>pytest</li></ul>
+          <div class="project-links"><a href="https://github.com/warped3011/Bioacoustics-Project/tree/main/ecosound_eval" target="_blank" rel="noopener">Code →</a></div>
+        </article>
+
+        <article class="project card" data-category="ml">
+          <p class="mono card-tag">model · baseline</p>
+          <h4>MFCC + Random Forest Baseline</h4>
+          <p>A lightweight bird-call classifier trained on a licensed call library, split by recording to avoid leakage. It's the baseline BirdNET and future fine-tuned models get compared against.</p>
+          <ul class="stack mono"><li>scikit-learn</li><li>SciPy</li><li>soundfile</li></ul>
+          <div class="project-links"><a href="https://github.com/warped3011/Bioacoustics-Project" target="_blank" rel="noopener">Code →</a></div>
+        </article>
+
+        <article class="project card" data-category="bio">
+          <p class="mono card-tag">data · protocol</p>
+          <h4>Field Dataset &amp; Annotation Protocol</h4>
+          <p>A dataset card, annotation guide and CSV templates for rain-linked field sessions: dawn recordings before rain and 24, 48 and 72&nbsp;hours after, with held-out sites for an honest test of generalization.</p>
+          <ul class="stack mono"><li>Study design</li><li>Data curation</li></ul>
+          <div class="project-links"><a href="https://github.com/warped3011/Bioacoustics-Project/blob/main/docs/DATASET_CARD.md" target="_blank" rel="noopener">Dataset card →</a></div>
+        </article>
+
+        <article class="project card" data-category="bio eng">
+          <p class="mono card-tag">internship · U4Ea</p>
+          <h4>Listening-Research Prototypes</h4>
+          <p>At the BioAcoustics Lab, I build prototypes and analysis tools that support research on nature sounds and how people respond to them. Details are confidential.</p>
+          <ul class="stack mono"><li>TypeScript</li><li>Python</li><li>Research tooling</li></ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ EXPERIENCE ============ -->
+    <section id="experience" class="reveal">
+      <h3 class="section-title"><span class="mono num">04</span> Path <span class="rule"></span></h3>
+      <ol class="timeline">
+        <li class="now">
+          <span class="mono date">Nov 2026 — now</span>
+          <h4>AI Engineering &amp; Acoustic Research Intern · <span class="accent">BioAcoustics Lab, U4Ea</span></h4>
+          <p>Remote research internship with U4Ea's R&amp;D division, studying how people respond to soundscapes and how to measure whether a listening session helps someone feel the way they want.</p>
+        </li>
+        <li class="now">
+          <span class="mono date">Oct 2026 — now</span>
+          <h4>AI Research Intern · <span class="accent">Brin Research Collective</span></h4>
+          <p>Remote AI research internship with a San Francisco Bay Area research collective.</p>
+        </li>
+        <li>
+          <span class="mono date">Oct — Nov 2026</span>
+          <h4>Built EcoSound Shift · <span class="accent">Independent project</span></h4>
+          <p>Took an idea from research question to deployed app in about a month: a BirdNET API, a drag-and-drop analyzer, an evaluation package and test suite, and full dataset documentation.</p>
+        </li>
+        <li>
+          <span class="mono date">2024 — now</span>
+          <h4>Bachelor's in Computer Science · <span class="accent">GITAM University</span></h4>
+          <p>Studying computer science in Visakhapatnam while pointing it at biology: AI, signal processing and the data living systems produce.</p>
+        </li>
+        <li>
+          <span class="mono date">2022 — 2024</span>
+          <h4>Class 12 · <span class="accent">Dr. Lankapalli Bullayya College</span></h4>
+          <p>Where the interest in science and building things took shape.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ============ FUTURE ============ -->
+    <section id="future" class="reveal">
+      <h3 class="section-title"><span class="mono num">05</span> What's next <span class="rule"></span></h3>
+      <p class="section-intro muted">The hypotheses I'm testing next: where I want to take biotech, sound and code.</p>
+      <div class="roadmap">
+        <div class="card step">
+          <p class="mono card-tag">phase 1 · now</p>
+          <h4>Run the rain study</h4>
+          <p>Record 12+ hours of dawn audio across 6+ quiet and roadside sites, before and after rain, then hand-review 300–500 call events.</p>
+          <span class="status mono">in progress</span>
+        </div>
+        <div class="card step">
+          <p class="mono card-tag">phase 2 · next</p>
+          <h4>Make detection field-robust</h4>
+          <p>Fine-tune an embedding classifier with noise augmentation, calibrate its confidence, and publish a model card plus a technical report on where it generalizes and where it fails.</p>
+          <span class="status mono planned">planned</span>
+        </div>
+        <div class="card step">
+          <p class="mono card-tag">phase 3 · long term</p>
+          <h4>Research career in bio-AI</h4>
+          <p>Pursue graduate research in computational biology or bioacoustics and build open tools that help ecologists and conservation teams monitor biodiversity at scale.</p>
+          <span class="status mono planned">goal</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CONTACT ============ -->
+    <section id="contact" class="reveal contact">
+      <p class="mono eyebrow">06 · get in touch</p>
+      <h3>Let's listen to something alive.</h3>
+      <p class="muted">
+        Open to research positions and collaborations in bioacoustics, biotech and bio-AI.
+        Have a dataset that needs taming or an idea worth testing? Reach out.
+      </p>
+      <a href="mailto:sshaik5@student.gitam.edu" class="btn">Say hello →</a>
+    </section>
+  </main>
+
+  <footer>
+    <p class="mono">Designed &amp; built by Sohail Shaik · <span id="year"></span></p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
