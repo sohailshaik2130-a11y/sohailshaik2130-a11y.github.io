@@ -449,9 +449,12 @@ if (matchMedia("(hover: none)").matches) {
   const h = location.hostname;
   if (location.protocol === "file:" || h.endsWith("github.io") || /^(localhost|127\.0\.0\.1)$/.test(h)) return;
   const ss = window.sessionStorage;
-  let id, first, base = 0, isNew = false;
+  let id, first, base = 0, isNew = false, vid;
   try {
     if (localStorage.getItem("sohail-nolog")) return;
+    // Anonymous random id kept in this browser, so repeat visits by the same person can be grouped.
+    vid = localStorage.getItem("sohail-vid");
+    if (!vid) { vid = Math.random().toString(36).slice(2, 14); localStorage.setItem("sohail-vid", vid); }
     const k = "visit:" + location.pathname;
     const saved = JSON.parse(ss.getItem(k) || "null");
     if (saved) ({ id, first, base } = saved);
@@ -460,7 +463,7 @@ if (matchMedia("(hover: none)").matches) {
   } catch (e) { return; }
 
   const send = (d) => {
-    const data = JSON.stringify({ id, p: location.pathname, r: document.referrer, ago: Date.now() - first, d });
+    const data = JSON.stringify({ id, vid, p: location.pathname, r: document.referrer, ago: Date.now() - first, d });
     if (!(navigator.sendBeacon && navigator.sendBeacon("/api/visit", data))) {
       fetch("/api/visit", { method: "POST", body: data, keepalive: true }).catch(() => {});
     }

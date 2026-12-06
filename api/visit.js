@@ -41,6 +41,7 @@ export default async function handler(req, res) {
     from: ref || "direct",
     page: String(body.p || "/").slice(0, 80),
     d: secs,
+    vid: /^[a-z0-9]{6,20}$/.test(String(body.vid || "")) ? String(body.vid) : "",
     seen: new Date().toISOString(),
     ...device(ua),
   };

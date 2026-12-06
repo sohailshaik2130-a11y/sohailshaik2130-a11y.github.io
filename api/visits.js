@@ -92,6 +92,7 @@ const PAGE = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
   .row.new{animation:flash 1.6s ease-out}@keyframes flash{from{background:rgba(163,230,53,.18)}}
   .cc{display:inline-block;font-size:10.5px;border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-right:6px;color:var(--accent2)}
   .tag{color:var(--accent)}.when{color:var(--muted)}
+  .back{font-size:11px;color:var(--accent2);border:1px solid rgba(163,230,53,.35);border-radius:4px;padding:0 5px;margin-left:6px;white-space:nowrap}
   .dur{color:#eef6f4}.dur.long{color:var(--accent2)}.dur.now{color:var(--accent2)}.dur.none{color:var(--muted)}
   .det{grid-column:1/-1;display:none;color:var(--muted);font-size:12.5px;padding-top:6px}
   .row.open .det{display:block}
@@ -142,7 +143,7 @@ const PAGE = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 </div>
 <script>
 try { localStorage.setItem("sohail-nolog", "1"); } catch (e) {}
-var DATA = __DATA__;
+var DATA = __DATA__; annotate(DATA.visits);
 var filters = {}; var q = ""; var seen = {}; var lastLoad = Date.now(); var first = true;
 var NAMES = { IN:"India", US:"United States", GB:"United Kingdom", CA:"Canada", DE:"Germany", AU:"Australia", SG:"Singapore", AE:"UAE", FR:"France", NL:"Netherlands", JP:"Japan", IE:"Ireland" };
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
@@ -159,6 +160,18 @@ function durCell(v){
   if (Date.now() - new Date(v.t) < 30 * 60000) return '<span class="dur now c-dur" title="still on the page, or left before it was measured">on page now</span>';
   return '<span class="dur none c-dur" title="not measured">—</span>';
 }
+// Group page views by the same browser (vid): a new "visit" starts after 30 min with no activity.
+function annotate(list){
+  var by = {};
+  list.forEach(function(v){ if (v.vid) (by[v.vid] = by[v.vid] || []).push(v); });
+  Object.keys(by).forEach(function(k){
+    var arr = by[k].slice().sort(function(a, b){ return new Date(a.t) - new Date(b.t); });
+    var trip = 0, last = 0, total = 0;
+    arr.forEach(function(v){ var t = new Date(v.t).getTime(); if (!last || t - last > 30 * 60000) trip++; last = t + (v.d || 0) * 1000; v._trip = trip; total += v.d || 0; });
+    arr.forEach(function(v){ v._trips = trip; v._total = total; v._views = arr.length; });
+  });
+}
+function ord(n){ return n + (n % 10 === 1 && n % 100 !== 11 ? "st" : n % 10 === 2 && n % 100 !== 12 ? "nd" : n % 10 === 3 && n % 100 !== 13 ? "rd" : "th"); }
 var GET = { place: placeKey, from: function(v){ return v.from; }, type: function(v){ return v.type; }, page: function(v){ return v.page; }, day: function(v){ return dayKey(v.t); } };
 var LABEL = { place:"place", from:"from", type:"device", page:"page", day:"day" };
 
@@ -222,13 +235,15 @@ function render(){
       var id = v.t + v.page, isNew = !first && !seen[id]; seen[id] = 1;
       return '<div class="row' + (isNew ? ' new' : '') + '">' +
         '<span class="when c-when" title="' + esc(new Date(v.t).toLocaleString()) + '">' + rel(v.t) + '</span>' +
-        '<span class="c-where"><span class="cc">' + esc(v.country || "??") + '</span>' + esc(place(v)) + '</span>' +
+        '<span class="c-where"><span class="cc">' + esc(v.country || "??") + '</span>' + esc(place(v)) +
+          (v._trip > 1 ? ' <span class="back" title="same browser came back">↻ ' + ord(v._trip) + ' visit</span>' : '') + '</span>' +
         durCell(v) +
         '<span class="tag c-from">' + esc(v.from) + '</span>' +
         '<span class="c-page">' + esc(v.page) + '</span>' +
         '<span class="c-dev">' + esc(v.type) + ' · ' + esc(v.os) + ' · ' + esc(v.browser) + '</span>' +
         '<div class="det">' + esc(new Date(v.t).toLocaleString([], { dateStyle:"full", timeStyle:"short" })) + ' · ' +
-          (v.d ? 'stayed ' + fmtDur(v.d) + ' · ' : '') +
+          (v.d ? 'stayed ' + fmtDur(v.d) + ' on this page · ' : '') +
+          (v._trips ? 'this person: ' + v._trips + (v._trips === 1 ? ' visit' : ' visits') + ', ' + v._views + (v._views === 1 ? ' page' : ' pages') + ', ' + fmtDur(v._total) + ' in total · ' : '') +
           esc([v.city, v.region, NAMES[v.country] || v.country].filter(Boolean).join(", ")) +
           (v.city ? ' · <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/' + encodeURIComponent([v.city, v.region, v.country].filter(Boolean).join(", ")) + '">see on map ↗</a>' : '') + '</div>' +
       '</div>'; }).join("") : '<div class="empty">' + (all.length ? "No visits match these filters." : "No visitors yet. Share your link and they'll show up here.") + '</div>');
@@ -247,7 +262,7 @@ var btn = document.getElementById("refresh");
 function reload(){
   btn.classList.add("spin");
   fetch(location.pathname + location.search + "&format=json", { cache:"no-store" }).then(function(r){ return r.json(); })
-    .then(function(d){ DATA = d; lastLoad = Date.now(); render(); }).catch(function(){})
+    .then(function(d){ DATA = d; annotate(DATA.visits); lastLoad = Date.now(); render(); }).catch(function(){})
     .then(function(){ btn.classList.remove("spin"); });
 }
 btn.addEventListener("click", reload);
