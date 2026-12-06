@@ -8,10 +8,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=4" />
+  <link rel="stylesheet" href="style.css?v=5" />
 </head>
 <body class="page-resume">
   <canvas id="cells" aria-hidden="true"></canvas>
+  <div class="read-progress" aria-hidden="true"><span></span></div>
 
   <header class="nav">
     <a href="index.html" class="logo"><span class="logo-dot"></span>sohail<span class="accent">.shaik</span></a>
@@ -26,102 +27,151 @@
     </ul>
   </header>
 
-  <main class="resume">
-    <div class="resume-top">
-      <a href="index.html" class="back mono">← back to portfolio</a>
-      <a href="resume.pdf" class="btn" download="Sohail_Shaik_Resume.pdf">Download PDF ↓</a>
-    </div>
+  <!-- Sticky section index with scroll-spy (wide screens) -->
+  <nav class="rs-index mono" aria-label="Résumé sections">
+    <a href="#r-summary">01 Summary</a>
+    <a href="#r-experience">02 Experience</a>
+    <a href="#r-projects">03 Projects</a>
+    <a href="#r-skills">04 Skills</a>
+    <a href="#r-education">05 Education</a>
+  </nav>
 
-    <article class="resume-sheet card">
-      <header class="resume-head">
+  <main class="resume">
+    <!-- ============ HERO ============ -->
+    <section class="rs-hero">
+      <div class="rs-hero-text">
+        <a href="index.html" class="back mono">← back to portfolio</a>
         <p class="mono eyebrow"><span class="pulse"></span> résumé · updated Dec 2026</p>
         <h1>Sohail Shaik</h1>
-        <p class="resume-tagline">Computer Science Student · AI for Bioacoustics &amp; Biotech</p>
+        <h2 class="rs-typed">Computer science student building AI for <span class="typed" data-words="bioacoustics.,biotech.,sound event detection.,living systems."></span><span class="cursor">_</span></h2>
         <ul class="resume-contact mono">
-          <li>Visakhapatnam, India</li>
-          <li><a href="mailto:sshaik5@student.gitam.edu">sshaik5@student.gitam.edu</a></li>
+          <li>📍 Visakhapatnam, India</li>
+          <li><a href="mailto:sshaik5@student.gitam.edu">✉ sshaik5@student.gitam.edu</a></li>
           <li><a href="https://www.linkedin.com/in/sohail-shaik-7a4414393" target="_blank" rel="noopener">LinkedIn ↗</a></li>
           <li><a href="https://github.com/warped3011" target="_blank" rel="noopener">GitHub ↗</a></li>
         </ul>
-      </header>
-
-      <section class="rs reveal">
-        <h2 class="rs-title"><span class="mono num">01</span> Summary</h2>
-        <p class="muted">
-          Computer science undergraduate at GITAM applying machine learning and audio processing to living systems.
-          Built EcoSound Shift, a bioacoustics research system that pairs BirdNET detection with human review and
-          event-level evaluation. Currently an AI research intern with two remote research groups, focused on how
-          sound can be measured, understood and used responsibly.
-        </p>
-      </section>
-
-      <section class="rs reveal">
-        <h2 class="rs-title"><span class="mono num">02</span> Experience</h2>
-        <div class="rs-item">
-          <div class="rs-row">
-            <h3>AI Engineering &amp; Acoustic Research Intern <span class="accent">· BioAcoustics Lab (U4Ea R&amp;D)</span></h3>
-            <span class="mono date">Nov 2026 — now · Remote</span>
-          </div>
-          <ul>
-            <li>Volunteer research internship studying how people respond to soundscapes and how to measure whether a listening session helps someone feel the way they want.</li>
-            <li>Support study design and build prototype tools for measuring listener outcomes.</li>
-          </ul>
+        <div class="hero-cta">
+          <a href="resume.pdf" class="btn" download="Sohail_Shaik_Resume.pdf">Download PDF ↓</a>
+          <a href="index.html#contact" class="btn btn-ghost">Get in touch →</a>
         </div>
-        <div class="rs-item">
-          <div class="rs-row">
-            <h3>AI Research Intern <span class="accent">· Brin Research Collective</span></h3>
-            <span class="mono date">Oct 2026 — now · Remote</span>
-          </div>
-          <ul>
-            <li>Applied AI research internship with a remote research collective based in the San Francisco Bay Area.</li>
-          </ul>
+      </div>
+      <div class="rs-hero-visual">
+        <canvas id="wave" aria-label="Animated sound wave that reacts to your cursor"></canvas>
+        <p class="wave-hint mono">move your cursor over the signal ↝</p>
+        <div class="specimen-label mono">
+          <span>FILE</span><span>sohail_shaik.wav</span>
+          <span>SR</span><span>48 kHz</span>
+          <span>STATUS</span><span class="accent-2">recording…</span>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <section class="rs reveal">
-        <h2 class="rs-title"><span class="mono num">03</span> Projects</h2>
-        <div class="rs-item">
-          <div class="rs-row">
-            <h3>EcoSound Shift <a class="accent" href="https://github.com/warped3011/Bioacoustics-Project" target="_blank" rel="noopener">↗</a></h3>
-            <span class="mono date">Oct — Nov 2026</span>
-          </div>
+    <div class="stats rs-stats reveal">
+      <div><strong data-count="2">0</strong><span>research internships</span></div>
+      <div><strong data-count="40">0</strong><span>commits on EcoSound Shift</span></div>
+      <div><strong data-count="4">0</strong><span>bird species in live demo</span></div>
+      <div><strong data-count="3">0</strong><span>research CLI tools</span></div>
+    </div>
+
+    <!-- ============ SUMMARY ============ -->
+    <section id="r-summary" class="rs reveal">
+      <h3 class="section-title"><span class="mono num">01</span> Summary <span class="rule"></span></h3>
+      <p class="rs-lead">
+        Computer science undergraduate at GITAM applying <em>machine learning</em> and <em>audio processing</em> to living systems.
+        Built EcoSound Shift, a bioacoustics research system that pairs BirdNET detection with human review and
+        event-level evaluation. Currently an AI research intern with two remote research groups, focused on how
+        sound can be measured, understood and used responsibly.
+      </p>
+    </section>
+
+    <!-- ============ EXPERIENCE ============ -->
+    <section id="r-experience" class="rs reveal">
+      <h3 class="section-title"><span class="mono num">02</span> Experience <span class="rule"></span></h3>
+      <ol class="timeline">
+        <li class="now">
+          <span class="mono date">Nov 2026 — now · Remote</span>
+          <h4>AI Engineering &amp; Acoustic Research Intern · <span class="accent">BioAcoustics Lab (U4Ea R&amp;D)</span></h4>
+          <ul class="rs-bullets">
+            <li data-skills="research audio">Volunteer research internship studying how people respond to soundscapes and how to measure whether a listening session helps someone feel the way they want.</li>
+            <li data-skills="research ts python">Support study design and build prototype tools for measuring listener outcomes.</li>
+          </ul>
+        </li>
+        <li class="now">
+          <span class="mono date">Oct 2026 — now · Remote</span>
+          <h4>AI Research Intern · <span class="accent">Brin Research Collective</span></h4>
+          <ul class="rs-bullets">
+            <li data-skills="ml">Applied AI research internship with a remote research collective based in the San Francisco Bay Area.</li>
+          </ul>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ============ PROJECTS ============ -->
+    <section id="r-projects" class="rs reveal">
+      <h3 class="section-title"><span class="mono num">03</span> Projects <span class="rule"></span></h3>
+      <article class="project card featured tilt">
+        <div class="featured-visual" aria-hidden="true"><canvas class="spectrogram"></canvas></div>
+        <div class="featured-body">
+          <p class="mono card-tag">Oct — Nov 2026 · bioacoustics</p>
+          <h4>EcoSound Shift</h4>
           <ul class="stack mono"><li>Python</li><li>BirdNET</li><li>scikit-learn</li><li>Vercel</li><li>JavaScript</li><li>pytest</li></ul>
-          <ul>
-            <li>Designed a study of how bird acoustic activity recovers after rainfall across quiet and roadside green spaces, sampling before rain and 24, 48 and 72 hours after, with site-held-out testing.</li>
-            <li>Built a web review app with a serverless Python BirdNET API (WAV, MP3, FLAC and OGG) and drag-and-drop analysis, deployed on Vercel. Model output stays separate from human-confirmed evidence.</li>
-            <li>Wrote an installable Python package with CLI tools for event-level evaluation (temporal IoU matching) that reports precision, recall and F1 by species, site type and noise level, backed by a pytest suite.</li>
-            <li>Trained an MFCC + Random Forest baseline on a licensed bird-call library with recording-disjoint splits, and documented a dataset card, annotation guide and CSV data contracts.</li>
+          <ul class="rs-bullets">
+            <li data-skills="bio research">Designed a study of how bird acoustic activity recovers after rainfall across quiet and roadside green spaces, sampling before rain and 24, 48 and 72&nbsp;hours after, with site-held-out testing.</li>
+            <li data-skills="python birdnet js vercel audio">Built a web review app with a serverless Python BirdNET API and drag-and-drop analysis, deployed on Vercel. Model output stays separate from human-confirmed evidence.</li>
+            <li data-skills="python ml pytest sed">Wrote a Python package with CLI tools for event-level evaluation (temporal IoU) reporting precision, recall and F1 by species, site type and noise level, backed by pytest.</li>
+            <li data-skills="ml python audio bio">Trained an MFCC + Random Forest baseline with recording-disjoint splits, and documented a dataset card, annotation guide and CSV data contracts.</li>
+          </ul>
+          <div class="project-links">
+            <a href="https://github.com/warped3011/Bioacoustics-Project" target="_blank" rel="noopener">Code →</a>
+            <a href="index.html#projects">More projects →</a>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ============ SKILLS ============ -->
+    <section id="r-skills" class="rs reveal">
+      <h3 class="section-title"><span class="mono num">04</span> Skills <span class="rule"></span></h3>
+      <p class="muted rs-hint mono">↳ hover or tap a skill to light up where I've used it</p>
+      <div class="rs-skills">
+        <div class="card">
+          <p class="mono card-tag">// ai / ml</p>
+          <ul class="tags">
+            <li data-skill="ml">Machine Learning</li><li data-skill="ml">Deep Learning</li><li data-skill="ml">Reinforcement Learning</li>
+            <li data-skill="sed">Sound Event Detection</li><li data-skill="audio">Audio Processing</li><li data-skill="birdnet">BirdNET</li>
           </ul>
         </div>
-      </section>
-
-      <section class="rs reveal">
-        <h2 class="rs-title"><span class="mono num">04</span> Skills</h2>
-        <div class="rs-skills">
-          <div><p class="mono card-tag">// ai / ml</p><ul class="tags"><li>Machine Learning</li><li>Deep Learning</li><li>Reinforcement Learning</li><li>Sound Event Detection</li><li>Audio Processing</li><li>scikit-learn</li><li>BirdNET</li></ul></div>
-          <div><p class="mono card-tag">// bio &amp; research</p><ul class="tags"><li>Bioacoustics</li><li>Spectrogram review</li><li>Study design</li><li>Data annotation</li></ul></div>
-          <div><p class="mono card-tag">// engineering</p><ul class="tags"><li>Python</li><li>TypeScript</li><li>JavaScript</li><li>Git</li><li>pytest</li><li>Vercel</li></ul></div>
+        <div class="card">
+          <p class="mono card-tag">// bio &amp; research</p>
+          <ul class="tags">
+            <li data-skill="bio">Bioacoustics</li><li data-skill="research">Study design</li><li data-skill="audio">Spectrogram review</li><li data-skill="research">Data annotation</li>
+          </ul>
         </div>
-      </section>
-
-      <section class="rs reveal">
-        <h2 class="rs-title"><span class="mono num">05</span> Education</h2>
-        <div class="rs-item">
-          <div class="rs-row">
-            <h3>Bachelor's Degree, Computer Science <span class="accent">· GITAM University, Visakhapatnam</span></h3>
-            <span class="mono date">2024 — now</span>
-          </div>
+        <div class="card">
+          <p class="mono card-tag">// engineering</p>
+          <ul class="tags">
+            <li data-skill="python">Python</li><li data-skill="ts">TypeScript</li><li data-skill="js">JavaScript</li><li data-skill="pytest">pytest</li><li data-skill="vercel">Vercel</li>
+          </ul>
         </div>
-        <div class="rs-item">
-          <div class="rs-row">
-            <h3>Class 12 <span class="accent">· Dr. Lankapalli Bullayya College</span></h3>
-            <span class="mono date">2022 — 2024</span>
-          </div>
-        </div>
-      </section>
-    </article>
+      </div>
+    </section>
 
-    <div class="resume-bottom">
+    <!-- ============ EDUCATION ============ -->
+    <section id="r-education" class="rs reveal">
+      <h3 class="section-title"><span class="mono num">05</span> Education <span class="rule"></span></h3>
+      <ol class="timeline">
+        <li class="now">
+          <span class="mono date">2024 — now</span>
+          <h4>Bachelor's Degree, Computer Science · <span class="accent">GITAM University, Visakhapatnam</span></h4>
+        </li>
+        <li>
+          <span class="mono date">2022 — 2024</span>
+          <h4>Class 12 · <span class="accent">Dr. Lankapalli Bullayya College</span></h4>
+        </li>
+      </ol>
+    </section>
+
+    <div class="resume-bottom reveal">
       <a href="resume.pdf" class="btn btn-ghost" download="Sohail_Shaik_Resume.pdf">Download PDF ↓</a>
       <a href="index.html#contact" class="btn">Get in touch →</a>
     </div>
@@ -131,6 +181,6 @@
     <p class="mono">Designed &amp; built by Sohail Shaik · <span id="year"></span></p>
   </footer>
 
-  <script src="script.js"></script>
+  <script src="script.js?v=5"></script>
 </body>
 </html>

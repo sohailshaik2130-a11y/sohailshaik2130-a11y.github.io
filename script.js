@@ -236,3 +236,120 @@ if (!("onpagereveal" in window)) {
   });
   window.addEventListener("pageshow", () => document.body.classList.remove("leaving"));
 }
+
+// ================= Résumé page interactions =================
+// Reading progress bar
+(() => {
+  const bar = document.querySelector(".read-progress span");
+  if (!bar) return;
+  const update = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    bar.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
+  };
+  addEventListener("scroll", update, { passive: true });
+  update();
+})();
+
+// Scroll-spy for the side index
+(() => {
+  const links = [...document.querySelectorAll(".rs-index a")];
+  if (!links.length) return;
+  const spy = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      links.forEach((l) => l.classList.toggle("active", l.getAttribute("href") === "#" + e.target.id));
+    });
+  }, { rootMargin: "-45% 0px -50% 0px" });
+  links.forEach((l) => { const s = document.querySelector(l.getAttribute("href")); if (s) spy.observe(s); });
+})();
+
+// Interactive sound wave: amplitude and pitch follow the cursor
+(() => {
+  const canvas = document.getElementById("wave");
+  if (!canvas) return;
+  let ctx, w, h;
+  const init = () => ({ ctx, w, h } = fitCanvas(canvas));
+  const mouse = { x: 0.5, y: 0.5, active: false };
+  let energy = 0.35, freq = 1;
+  canvas.addEventListener("pointermove", (e) => {
+    const r = canvas.getBoundingClientRect();
+    mouse.x = (e.clientX - r.left) / r.width;
+    mouse.y = (e.clientY - r.top) / r.height;
+    mouse.active = true;
+  });
+  canvas.addEventListener("pointerleave", () => (mouse.active = false));
+  canvas.addEventListener("pointerdown", () => (energy = 1.4)); // click = a loud "call"
+  const layers = [
+    { color: "94,234,212", amp: 1, speed: 1, width: 2.2 },
+    { color: "163,230,53", amp: 0.6, speed: 1.6, width: 1.4 },
+    { color: "192,132,252", amp: 0.35, speed: 2.3, width: 1 },
+  ];
+  const draw = (t) => {
+    ctx.clearRect(0, 0, w, h);
+    // faint grid like an oscilloscope
+    ctx.strokeStyle = "rgba(94,234,212,0.06)"; ctx.lineWidth = 1;
+    for (let x = 0; x < w; x += 32) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    for (let y = 0; y < h; y += 32) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+    const targetE = mouse.active ? 0.35 + (1 - mouse.y) * 0.9 : 0.35;
+    const targetF = mouse.active ? 0.6 + mouse.x * 2.4 : 1;
+    energy += (targetE - energy) * 0.06;
+    freq += (targetF - freq) * 0.06;
+    const mid = h / 2, time = t / 1000;
+    for (const L of layers) {
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 2) {
+        const u = x / w;
+        const env = Math.sin(Math.PI * u) ** 1.5; // fade at edges
+        // bird-call-like chirp packets riding on a carrier
+        const packet = 0.55 + 0.45 * Math.sin(u * 6 - time * 1.3 * L.speed);
+        const y = mid + Math.sin(u * 40 * freq - time * 4 * L.speed) * packet * env * energy * L.amp * (h * 0.32)
+                      + Math.sin(u * 9 + time * L.speed) * env * 6;
+        x ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      }
+      ctx.strokeStyle = `rgba(${L.color},0.9)`;
+      ctx.lineWidth = L.width;
+      ctx.shadowColor = `rgba(${L.color},0.9)`;
+      ctx.shadowBlur = 12;
+      ctx.stroke();
+    }
+    ctx.shadowBlur = 0;
+    if (mouse.active) {
+      ctx.fillStyle = "rgba(236,254,255,0.9)";
+      ctx.beginPath(); ctx.arc(mouse.x * w, mouse.y * h, 3, 0, Math.PI * 2); ctx.fill();
+    }
+    if (!reduceMotion) requestAnimationFrame(draw);
+  };
+  init();
+  addEventListener("resize", init);
+  requestAnimationFrame(draw);
+})();
+
+// Skill highlighter: hover/tap a skill to light up the bullets that use it
+(() => {
+  const tags = document.querySelectorAll(".rs-skills [data-skill]");
+  if (!tags.length) return;
+  const bullets = document.querySelectorAll(".rs-bullets [data-skills]");
+  let locked = null;
+  const show = (skill) => {
+    document.body.classList.toggle("skill-focus", !!skill);
+    bullets.forEach((b) => b.classList.toggle("hit", !!skill && b.dataset.skills.split(" ").includes(skill)));
+    tags.forEach((t) => t.classList.toggle("active", !!skill && t.dataset.skill === skill));
+  };
+  tags.forEach((t) => {
+    t.addEventListener("mouseenter", () => !locked && show(t.dataset.skill));
+    t.addEventListener("mouseleave", () => !locked && show(null));
+    t.addEventListener("click", () => { locked = locked === t.dataset.skill ? null : t.dataset.skill; show(locked); });
+  });
+  document.addEventListener("click", (e) => { if (locked && !e.target.closest("[data-skill]")) { locked = null; show(null); } });
+})();
+
+// Subtle 3D tilt on featured cards
+document.querySelectorAll(".tilt").forEach((card) => {
+  if (reduceMotion || matchMedia("(hover: none)").matches) return;
+  card.addEventListener("pointermove", (e) => {
+    const r = card.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+    card.style.transform = `perspective(900px) rotateY(${x * 5}deg) rotateX(${-y * 5}deg) translateY(-4px)`;
+  });
+  card.addEventListener("pointerleave", () => (card.style.transform = ""));
+});
