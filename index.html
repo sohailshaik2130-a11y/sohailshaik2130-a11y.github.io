@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=6" />
+  <link rel="stylesheet" href="style.css?v=8" />
 </head>
 <body>
   <canvas id="cells" aria-hidden="true"></canvas>
@@ -55,12 +55,14 @@
           </a>
         </div>
       </div>
-      <div class="hero-visual" aria-hidden="true">
-        <canvas id="helix"></canvas>
+      <div class="hero-visual">
+        <canvas id="helix" aria-label="Interactive DNA double helix: hover to unzip it, click to send an unzipping wave"></canvas>
+        <p class="wave-hint mono">hover the DNA · click to unzip ↝</p>
         <div class="specimen-label mono">
           <span>SPECIMEN</span><span>SS-001</span>
           <span>CLASS</span><span>CS × Biotech</span>
           <span>HABITAT</span><span>Visakhapatnam, IN</span>
+          <span>PAIR</span><span id="bp-readout" class="accent-2">—</span>
         </div>
       </div>
     </section>
@@ -99,7 +101,7 @@
         <figure class="avatar">
           <!-- Replace with: <img src="me.jpg" alt="Sohail Shaik"> -->
           <div class="avatar-placeholder">SS</div>
-          <figcaption class="mono">fig. 1 — where code meets cells</figcaption>
+          
         </figure>
       </div>
     </section>
@@ -254,8 +256,8 @@
 
     <!-- ============ CONTACT ============ -->
     <section id="contact" class="reveal contact">
-      <p class="mono eyebrow">06 · get in touch</p>
-      <h3>Let's listen to something alive.</h3>
+      <p class="mono eyebrow">06 · contact</p>
+      <h3>Get in touch</h3>
       <p class="muted">
         Open to research positions and collaborations in bioacoustics, biotech and bio-AI.
         Have a dataset that needs taming or an idea worth testing? Reach out.
@@ -268,6 +270,6 @@
     <p class="mono">Designed &amp; built by Sohail Shaik · <span id="year"></span></p>
   </footer>
 
-  <script src="script.js"></script>
+  <script src="script.js?v=8"></script>
 </body>
 </html>

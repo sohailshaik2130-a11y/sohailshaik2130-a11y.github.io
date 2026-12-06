@@ -1,4 +1,5 @@
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const lowPower = window.matchMedia("(hover: none), (max-width: 720px)").matches;
 
 // ---------- Footer year ----------
 document.getElementById("year").textContent = new Date().getFullYear();
@@ -96,7 +97,7 @@ function fitCanvas(canvas) {
   let ctx, w, h, cells = [];
   const init = () => {
     ({ ctx, w, h } = fitCanvas(canvas));
-    const n = Math.round((w * h) / 38000);
+    const n = Math.round((w * h) / (lowPower ? 60000 : 38000));
     cells = Array.from({ length: n }, () => ({
       x: Math.random() * w, y: Math.random() * h,
       r: 1 + Math.random() * 2.5,
@@ -105,16 +106,20 @@ function fitCanvas(canvas) {
       phase: Math.random() * Math.PI * 2,
     }));
   };
+  const m = { x: -999, y: -999 };
+  window.addEventListener("pointermove", (e) => { m.x = e.clientX; m.y = e.clientY; });
   const draw = (t) => {
     ctx.clearRect(0, 0, w, h);
     for (const c of cells) {
+      const dx = c.x - m.x, dy = c.y - m.y, d2 = dx * dx + dy * dy;
+      if (d2 < 140 * 140 && d2 > 1) { const f = (1 - Math.sqrt(d2) / 140) * 0.9; c.x += (dx / Math.sqrt(d2)) * f; c.y += (dy / Math.sqrt(d2)) * f; }
       c.x = (c.x + c.vx + w) % w;
       c.y = (c.y + c.vy + h) % h;
       const a = 0.25 + 0.25 * Math.sin(t / 1500 + c.phase);
       ctx.beginPath();
       ctx.fillStyle = `hsla(${c.hue}, 80%, 65%, ${a})`;
       ctx.shadowColor = `hsla(${c.hue}, 80%, 65%, 0.8)`;
-      ctx.shadowBlur = 8;
+      ctx.shadowBlur = lowPower ? 0 : 8;
       ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
       ctx.fill();
     }
@@ -125,50 +130,123 @@ function fitCanvas(canvas) {
   requestAnimationFrame(draw);
 })();
 
-// ---------- Hero: rotating DNA double helix ----------
+// ---------- Hero: interactive DNA double helix ----------
+// Hover: the strands unzip around your cursor and show base letters.
+// Move left/right: spin the helix. Click: send an unzipping wave along the DNA.
 (() => {
   const canvas = document.getElementById("helix");
   if (!canvas) return;
   let ctx, w, h;
   const init = () => ({ ctx, w, h } = fitCanvas(canvas));
   const bases = 26;
-  const draw = (t) => {
+  const PAIRS = [["A", "T"], ["T", "A"], ["G", "C"], ["C", "G"]];
+  const seq = Array.from({ length: bases }, (_, i) => PAIRS[(i * 7 + (i % 3) * 5 + 3) % 4]);
+  const sep = new Float32Array(bases); // 0 = zipped, 1 = fully unzipped
+  const mouse = { x: 0.5, y: 0.5, active: false };
+  const ripples = [];
+  const readout = document.getElementById("bp-readout");
+  let lastLabel = "";
+  let rot = 0, last = performance.now();
+
+  const pos = (e) => {
+    const r = canvas.getBoundingClientRect();
+    return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
+  };
+  canvas.addEventListener("pointermove", (e) => { [mouse.x, mouse.y] = pos(e); mouse.active = true; });
+  canvas.addEventListener("pointerleave", () => { mouse.active = false; if (readout) { readout.textContent = "—"; lastLabel = ""; } });
+  canvas.addEventListener("pointerdown", (e) => {
+    const [, y] = pos(e);
+    ripples.push({ y: y * h, t: performance.now() });
+  });
+
+  const draw = (now) => {
+    const dt = Math.min(now - last, 50); last = now;
     ctx.clearRect(0, 0, w, h);
     const cx = w / 2, amp = Math.min(w * 0.28, 110), spacing = h / (bases + 1);
-    const rot = t / 1600;
+    // spin: steady by default, steered by cursor x when hovering
+    const speed = mouse.active ? (mouse.x - 0.5) * 0.004 + 0.0002 : 1 / 1600;
+    rot += dt * speed;
+
+    const my = mouse.y * h;
+    let nearest = -1, nearestD = Infinity;
+    for (let i = 0; i < bases; i++) {
+      const y = spacing * (i + 1);
+      let target = 0;
+      if (mouse.active) {
+        const d = y - my;
+        target = Math.exp(-(d * d) / (2 * 42 * 42)) * 0.95;
+        if (Math.abs(d) < nearestD) { nearestD = Math.abs(d); nearest = i; }
+      }
+      for (const r of ripples) {
+        const age = now - r.t, front = age * 0.45;
+        const d = Math.abs(y - r.y) - front;
+        target = Math.max(target, Math.exp(-(d * d) / (2 * 26 * 26)) * Math.exp(-age / 1400));
+      }
+      sep[i] += (target - sep[i]) * 0.12;
+    }
+    while (ripples.length && now - ripples[0].t > 3000) ripples.shift();
+
     const pts = [];
     for (let i = 0; i < bases; i++) {
       const y = spacing * (i + 1);
       const a = i * 0.45 + rot;
-      pts.push({ y, x1: cx + Math.sin(a) * amp, x2: cx + Math.sin(a + Math.PI) * amp, z1: Math.cos(a), z2: Math.cos(a + Math.PI) });
+      const A = amp * (1 + sep[i] * 0.55);
+      pts.push({ y, s: sep[i], x1: cx + Math.sin(a) * A, x2: cx + Math.sin(a + Math.PI) * A, z1: Math.cos(a), z2: Math.cos(a + Math.PI) });
     }
-    // rungs (base pairs)
-    for (const p of pts) {
+
+    // rungs (base pairs): break apart as the strands unzip
+    pts.forEach((p, i) => {
       const g = ctx.createLinearGradient(p.x1, 0, p.x2, 0);
-      g.addColorStop(0, "rgba(94,234,212,0.5)");
-      g.addColorStop(1, "rgba(163,230,53,0.5)");
+      g.addColorStop(0, `rgba(94,234,212,${0.5 + p.s * 0.4})`);
+      g.addColorStop(1, `rgba(163,230,53,${0.5 + p.s * 0.4})`);
       ctx.strokeStyle = g;
-      ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(p.x1, p.y); ctx.lineTo(p.x2, p.y); ctx.stroke();
-    }
+      ctx.lineWidth = i === nearest ? 2.5 : 1.5;
+      const mid = (p.x1 + p.x2) / 2, gap = p.s * Math.abs(p.x2 - p.x1) * 0.45;
+      const dir = Math.sign(p.x2 - p.x1) || 1;
+      ctx.beginPath();
+      ctx.moveTo(p.x1, p.y); ctx.lineTo(mid - (dir * gap) / 2, p.y);
+      ctx.moveTo(mid + (dir * gap) / 2, p.y); ctx.lineTo(p.x2, p.y);
+      ctx.stroke();
+    });
+
     // backbones
     const strand = (key, zkey, color) => {
-      ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.beginPath();
+      ctx.strokeStyle = color.replace("A", 0.9); ctx.lineWidth = 2; ctx.beginPath();
       pts.forEach((p, i) => (i ? ctx.lineTo(p[key], p.y) : ctx.moveTo(p[key], p.y)));
       ctx.stroke();
       for (const p of pts) {
-        const depth = (p[zkey] + 1) / 2; // 0 back .. 1 front
+        const depth = (p[zkey] + 1) / 2;
         ctx.beginPath();
         ctx.fillStyle = color.replace("A", 0.35 + depth * 0.65);
         ctx.shadowColor = color.replace("A", 1);
-        ctx.shadowBlur = 6 + depth * 14;
-        ctx.arc(p[key], p.y, 2.5 + depth * 3.5, 0, Math.PI * 2);
+        ctx.shadowBlur = 6 + depth * 14 + p.s * 10;
+        ctx.arc(p[key], p.y, 2.5 + depth * 3.5 + p.s * 1.5, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.shadowBlur = 0;
     };
     strand("x1", "z1", "rgba(94,234,212,A)");
     strand("x2", "z2", "rgba(163,230,53,A)");
+
+    // base letters appear where the DNA is open
+    ctx.font = "600 12px 'JetBrains Mono', monospace";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    pts.forEach((p, i) => {
+      const alpha = Math.max(0, (p.s - 0.25) / 0.6);
+      if (alpha <= 0.02) return;
+      const dir = Math.sign(p.x2 - p.x1) || 1;
+      ctx.fillStyle = `rgba(236,254,255,${Math.min(alpha, 1)})`;
+      ctx.fillText(seq[i][0], p.x1 + dir * 14, p.y - 9);
+      ctx.fillText(seq[i][1], p.x2 - dir * 14, p.y - 9);
+    });
+
+    // live readout of the base pair under the cursor
+    if (readout && nearest >= 0) {
+      const [b1, b2] = seq[nearest];
+      const bond = b1 === "G" || b1 === "C" ? "≡" : "=";
+      const label = `#${String(nearest + 1).padStart(2, "0")} · ${b1}${bond}${b2}`;
+      if (label !== lastLabel) { readout.textContent = label; lastLabel = label; }
+    }
     if (!reduceMotion) requestAnimationFrame(draw);
   };
   init();
@@ -353,3 +431,13 @@ document.querySelectorAll(".tilt").forEach((card) => {
   });
   card.addEventListener("pointerleave", () => (card.style.transform = ""));
 });
+
+
+// Touch devices: say "tap" instead of "hover"
+if (matchMedia("(hover: none)").matches) {
+  document.querySelectorAll(".wave-hint, .rs-hint").forEach((el) => {
+    el.textContent = el.textContent.replace("hover the DNA · click to unzip", "tap the DNA to unzip it")
+      .replace("move your cursor over the signal", "touch and drag across the signal")
+      .replace("hover or tap a skill", "tap a skill");
+  });
+}
