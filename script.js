@@ -441,3 +441,20 @@ if (matchMedia("(hover: none)").matches) {
       .replace("hover or tap a skill", "tap a skill");
   });
 }
+
+// Private visit log (approximate city, referrer site, device). Silent for visitors;
+// skipped on GitHub Pages/local previews, for bots, and for the site owner's browser.
+(() => {
+  const h = location.hostname;
+  if (location.protocol === "file:" || h.endsWith("github.io") || /^(localhost|127\.0\.0\.1)$/.test(h)) return;
+  try {
+    if (localStorage.getItem("sohail-nolog")) return;
+    const k = "logged:" + location.pathname;
+    if (sessionStorage.getItem(k)) return;
+    sessionStorage.setItem(k, "1");
+  } catch (e) {}
+  const data = JSON.stringify({ p: location.pathname, r: document.referrer });
+  if (!(navigator.sendBeacon && navigator.sendBeacon("/api/visit", data))) {
+    fetch("/api/visit", { method: "POST", body: data, keepalive: true }).catch(() => {});
+  }
+})();
