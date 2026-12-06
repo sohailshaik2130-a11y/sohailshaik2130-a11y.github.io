@@ -221,3 +221,18 @@ document.querySelectorAll(".spectrogram").forEach((canvas) => {
   window.addEventListener("resize", () => { init(); prefill(); });
   if (!reduceMotion) requestAnimationFrame(loop);
 });
+
+// ---------- Smooth fade when leaving for another page on this site ----------
+// (browsers with cross-document view transitions handle this natively)
+if (!("onpagereveal" in window)) {
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("a[href]");
+    if (!a || a.target === "_blank" || a.hasAttribute("download") || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const url = new URL(a.href, location.href);
+    if (url.origin !== location.origin || (url.pathname === location.pathname && url.hash)) return;
+    e.preventDefault();
+    document.body.classList.add("leaving");
+    setTimeout(() => (location.href = url.href), 220);
+  });
+  window.addEventListener("pageshow", () => document.body.classList.remove("leaving"));
+}
